@@ -1,0 +1,171 @@
+
+/* Global Body Styling */
+body {
+  background-color: #f1f5f9;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #334155;
+  min-height: 100vh;
+}
+
+/* Navbar branding */
+.navbar {
+  border-bottom: 2px solid #cbd5e1;
+}
+
+.navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* Card overrides (Clean, structured student project layout) */
+.card {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  background-color: #ffffff;
+}
+
+.card-header {
+  background-color: #f8fafc;
+  border-bottom: 1px solid #cbd5e1;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+/* Input Fields and Buttons */
+.form-control:focus, .form-select:focus {
+  border-color: #94a3b8;
+  box-shadow: 0 0 0 0.2rem rgba(148, 163, 184, 0.25);
+}
+
+.btn {
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+/* Progress bar customizations */
+.progress {
+  border-radius: 4px;
+  background-color: #e2e8f0;
+  border: 1px solid #cbd5e1;
+}
+
+.progress-bar {
+  font-weight: 700;
+  transition: width 0.4s ease;
+}
+
+/* Mobile session banner bar */
+.session-banner {
+  background-color: #cbd5e1;
+  border-bottom: 1px solid #94a3b8;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  color: #1e293b;
+}
+
+/* Live Activity Log feed formatting */
+#activity-log-body {
+  height: 180px;
+  overflow-y: auto;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 12px;
+}
+
+.log-entry {
+  font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+/* Custom Scrollbar for activity log */
+#activity-log-body::-webkit-scrollbar {
+  width: 6px;
+}
+#activity-log-body::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+#activity-log-body::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+#activity-log-body::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Pulse indicator animation for threshold success alerts */
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.01); }
+  100% { transform: scale(1); }
+}
+.animate-pulse {
+  animation: pulse 2s infinite ease-in-out;
+}
+
+/* PDF-specific visibility rules */
+.d-pdf-only {
+  display: none !important;
+}
+
+body.export-pdf-mode .no-print,
+body.export-pdf-mode .action-column {
+  display: none !important;
+}
+
+body.export-pdf-mode .d-pdf-only {
+  display: block !important;
+}
+
+body.export-pdf-mode #receipt-area {
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* Print View CSS Overrides */
+@media print {
+  body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11pt;
+  }
+  
+  .no-print,
+  .action-column,
+  .btn,
+  #auth-container,
+  #room-container,
+  #item-form-container,
+  #tracker-container,
+  #activity-log-container,
+  header,
+  .navbar,
+  .session-banner {
+    display: none !important;
+  }
+  
+  #receipt-area {
+    width: 100% !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  
+  .d-pdf-only {
+    display: block !important;
+  }
+  
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+  
+  table th, table td {
+    border: 1px solid #000000 !important;
+    padding: 6px !important;
+  }
+}

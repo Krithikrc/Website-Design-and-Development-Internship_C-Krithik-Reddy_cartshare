@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CartShare - Collaborative Shopping Cart</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- html2pdf.js CDN (Bundled) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <!-- Local Custom CSS Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <!-- ========================================== -->
+  <!-- NAVIGATION BAR (DASHBOARD HEADER)          -->
+  <!-- ========================================== -->
+  <nav id="app-navbar" class="navbar navbar-expand navbar-dark bg-dark no-print d-none">
+    <div class="container-fluid px-3">
+      <span class="navbar-brand mb-0 h1">
+        <i class="bi bi-cart4"></i> CartShare
+      </span>
+      <div id="header-actions" class="d-flex align-items-center gap-2">
+        <span class="text-light me-2 small d-none d-sm-inline">
+          User: <strong id="session-user-name">-</strong>
+          (<span id="session-user-phone">-</span>) |
+          Room: <strong id="session-user-room">-</strong>
+        </span>
+        <button class="btn btn-sm btn-outline-warning" onclick="handleLeaveRoom()">
+          <i class="bi bi-arrow-left-square"></i> Leave Room
+        </button>
+        <button class="btn btn-sm btn-outline-danger" onclick="handleLogoutUser()">
+          <i class="bi bi-box-arrow-right"></i> Logout Profile
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile View Session Header Banner -->
+  <div id="app-mobile-banner" class="session-banner d-sm-none text-center no-print d-none">
+    User: <strong id="session-user-name-mobile">-</strong> | Room: <strong id="session-user-room-mobile">-</strong>
+  </div>
+
+  <div class="container my-5">
+
+    <!-- ======================================================================= -->
+    <!-- 1. USER AUTHENTICATION STATE (LOGIN & REGISTER)                         -->
+    <!-- ======================================================================= -->
+    <div id="auth-container" class="row justify-content-center">
+      <div class="col-md-6 col-lg-5">
+        <div class="text-center mb-4">
+          <h1 class="h2 fw-bold text-dark"><i class="bi bi-cart4 text-primary"></i> CartShare</h1>
+          <p class="text-muted">Coordinate group purchases & track shipping thresholds without arguments.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header p-0">
+            <ul class="nav nav-tabs card-header-tabs m-0 border-bottom-0" id="auth-tabs" role="tablist">
+              <li class="nav-item w-50" role="presentation">
+                <button class="nav-link active w-100 rounded-0 border-top-0 border-start-0 py-3" id="login-tab"
+                  data-bs-toggle="tab" data-bs-target="#login-view" type="button" role="tab" aria-controls="login-view"
+                  aria-selected="true">
+                  <i class="bi bi-box-arrow-in-right"></i> Login
+                </button>
+              </li>
+              <li class="nav-item w-50" role="presentation">
+                <button class="nav-link w-100 rounded-0 border-top-0 border-end-0 py-3" id="register-tab"
+                  data-bs-toggle="tab" data-bs-target="#register-view" type="button" role="tab"
+                  aria-controls="register-view" aria-selected="false">
+                  <i class="bi bi-person-plus"></i> Register
+                </button>
+              </li>
+            </ul>
+          </div>
+          <div class="card-body p-4">
+            <div class="tab-content" id="auth-tabs-content">
+
+              <!-- Tab 1: Login View -->
+              <div class="tab-pane fade show active" id="login-view" role="tabpanel" aria-labelledby="login-tab">
+                <div id="login-alert"></div>
+                <form id="login-form" onsubmit="handleLogin(event)">
+                  <div class="mb-3">
+                    <label for="login-phone" class="form-label small fw-bold">Phone Number</label>
+                    <input type="tel" class="form-control" id="login-phone" placeholder="e.g. 9876543210"
+                      pattern="^[0-9]{10}$" title="Please enter your registered 10-digit phone number" required>
+                    <div class="form-text">Log in with your registered 10-digit phone number.</div>
+                  </div>
+                  <button type="submit" class="btn btn-primary w-100 py-2 mt-2">
+                    Enter Dashboard
+                  </button>
+                </form>
+              </div>
+
+              <!-- Tab 2: Registration View -->
+              <div class="tab-pane fade" id="register-view" role="tabpanel" aria-labelledby="register-tab">
+                <div id="register-alert"></div>
+                <form id="register-form" onsubmit="handleRegister(event)">
+                  <div class="mb-3">
+                    <label for="register-name" class="form-label small fw-bold">Full Name</label>
+                    <input type="text" class="form-control" id="register-name" placeholder="e.g. Rahul Gupta" required>
+                  </div>
+                  <div class="mb-3">
+                    <label for="register-phone" class="form-label small fw-bold">10-Digit Phone Number</label>
+                    <input type="tel" class="form-control" id="register-phone" placeholder="e.g. 9876543210"
+                      pattern="^[0-9]{10}$" title="Please enter a valid 10-digit phone number" required>
+                    <div class="form-text">Used to track who added items to the cart.</div>
+                  </div>
+                  <div class="mb-3">
+                    <label for="register-email" class="form-label small fw-bold">Email Address</label>
+                    <input type="email" class="form-control" id="register-email" placeholder="name@domain.com" required>
+                  </div>
+                  <button type="submit" class="btn btn-success w-100 py-2 mt-2">
+                    Create Profile
+                  </button>
+                </form>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- 2. ROOM SELECTION STATE                                                 -->
+    <!-- ======================================================================= -->
+    <div id="room-container" class="row justify-content-center d-none">
+      <div class="col-md-6 col-lg-5">
+        <div class="card p-4">
+          <h2 class="h4 fw-bold text-center mb-3">Welcome, <span id="welcome-user-heading">-</span>!</h2>
+          <p class="text-muted text-center small">To collaborate, join an existing shopping room or create a new one by
+            typing a code below.</p>
+
+          <form id="room-form" onsubmit="handleJoinRoom(event)">
+            <div class="mb-3">
+              <label for="room-code-input" class="form-label small fw-bold">Room Code</label>
+              <input type="text" class="form-control text-uppercase" id="room-code-input" placeholder="e.g. ROOM-101"
+                required>
+              <div class="form-text">Share this code with teammates to view and edit the same cart.</div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
+              <i class="bi bi-door-open"></i> Join / Create Room
+            </button>
+          </form>
+
+          <div class="border-top pt-3 text-center">
+            <button class="btn btn-sm btn-link text-secondary text-decoration-none" onclick="handleLogoutUser()">
+              <i class="bi bi-box-arrow-left"></i> Logout Profile
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- 3. MAIN DASHBOARD STATE (SHOPPING LIST & TRACKING)                      -->
+    <!-- ======================================================================= -->
+    <div id="dashboard-container" class="d-none">
+
+      <!-- TOP ELEMENT: Delivery Threshold Tracker -->
+      <div id="tracker-container" class="card mb-4 no-print">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="card-title h6 mb-0 text-uppercase text-secondary fw-bold">
+              <i class="bi bi-truck"></i> Free Delivery Target
+            </h5>
+            <span class="small text-muted">Goal: <strong>$75.00</strong> minimum</span>
+          </div>
+          <div class="progress" style="height: 24px;">
+            <div id="threshold-progress-bar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary"
+              role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+          </div>
+          <div id="threshold-status-alert" class="alert alert-warning py-2 mt-2 mb-0 text-center fw-medium"
+            role="alert">
+            Calculating...
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Column Grid Layout -->
+      <div class="row">
+
+        <!-- LEFT COLUMN: Item Form Inputs -->
+        <div id="item-form-container" class="col-lg-4 col-md-5 mb-4 no-print">
+          <div class="card">
+            <div class="card-header">
+              <i class="bi bi-cart-plus"></i> Add New Item
+            </div>
+            <div class="card-body">
+              <form id="add-item-form" onsubmit="handleAddItem(event)">
+                <div class="mb-3">
+                  <label for="item-name" class="form-label small fw-bold">Item Name</label>
+                  <input type="text" class="form-control" id="item-name" placeholder="e.g. Eggs, Coffee, Towels"
+                    required>
+                </div>
+                <div class="mb-3">
+                  <label for="item-price" class="form-label small fw-bold">Unit Price ($)</label>
+                  <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <input type="number" class="form-control" id="item-price" placeholder="0.00" step="0.01" min="0.01"
+                      required>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label for="item-qty" class="form-label small fw-bold">Quantity</label>
+                  <input type="number" class="form-control" id="item-qty" value="1" min="1" step="1" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2">
+                  <i class="bi bi-plus-circle"></i> Add to Group Cart
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Active Cart Table & Activities -->
+        <div class="col-lg-8 col-md-7 mb-4">
+
+          <!-- Shared Cart Receipt Element (target for PDF & print layouts) -->
+          <div id="receipt-area" class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span class="fw-bold text-dark">
+                <i class="bi bi-cart-check"></i> Shopping Cart Contents
+              </span>
+              <span class="badge bg-primary text-white no-print" id="receipt-room-badge">
+                Room Code: -
+              </span>
+            </div>
+            <div class="card-body p-4">
+
+              <!-- PDF-Only and Print-Only Header Block -->
+              <div class="d-pdf-only mb-4">
+                <div class="row align-items-center">
+                  <div class="col-6">
+                    <h2 class="h3 text-primary mb-1 fw-bold">CartShare</h2>
+                    <p class="text-muted small mb-0">Collaborative Shopping Receipt</p>
+                  </div>
+                  <div class="col-6 text-end">
+                    <p class="mb-0 text-dark font-monospace"><strong>Room Code:</strong> <span
+                        class="print-room-code">-</span></p>
+                    <p class="mb-0 text-muted small"><strong>Date:</strong> <span class="print-timestamp">-</span></p>
+                  </div>
+                </div>
+                <hr class="my-3" style="border-top: 2px solid #334155;">
+              </div>
+
+              <!-- Cart Responsive Table -->
+              <div class="table-responsive">
+                <table class="table table-striped table-bordered align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Item Name</th>
+                      <th style="width: 110px;" class="text-end">Unit Price</th>
+                      <th style="width: 80px;" class="text-center">Qty</th>
+                      <th style="width: 110px;" class="text-end">Subtotal</th>
+                      <th style="width: 150px;">Added By</th>
+                      <th class="action-column" style="width: 90px;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cart-items-body">
+                    <!-- Loaded dynamically -->
+                  </tbody>
+                  <tfoot>
+                    <tr class="table-light">
+                      <td colspan="3" class="text-end fw-bold">Grand Total:</td>
+                      <td colspan="2" class="fw-bold text-success h5 text-end mb-0" id="cart-grand-total">
+                        $0.00
+                      </td>
+                      <td class="action-column"></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              <!-- PDF-Only and Print-Only Footer Block -->
+              <div class="d-pdf-only mt-4">
+                <hr class="my-3" style="border-top: 2px dashed #94a3b8;">
+                <div class="text-center text-muted small">
+                  Generated by CartShare &bull; Joint Purchasing Coordination System
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Utility Download/Print Actions (outside target receipt area) -->
+          <div class="d-flex gap-2 mb-4 no-print justify-content-end">
+            <button class="btn btn-outline-secondary btn-sm" onclick="downloadPDF()">
+              <i class="bi bi-file-pdf"></i> Download Receipt PDF
+            </button>
+            <button class="btn btn-outline-dark btn-sm" onclick="triggerPrint()">
+              <i class="bi bi-printer"></i> Print Receipt (Ctrl+P)
+            </button>
+          </div>
+
+          <!-- Live Activity Log -->
+          <div id="activity-log-container" class="card no-print">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-chat-left-text"></i> Live Activity Log</span>
+              <span class="badge bg-light text-secondary border">Storage Sync</span>
+            </div>
+            <div class="card-body">
+              <div id="activity-log-body">
+                <!-- Log entries will be filled here -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JavaScript Bundle with Popper -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Local Javascript Logic -->
+  <script src="js/app.js" defer></script>
+</body>
+
+</html>
